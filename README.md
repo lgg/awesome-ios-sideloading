@@ -1,7 +1,20 @@
-# Awesome iOS Sideloading
+# Awesome iOS Sideloading [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
-[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Awesome iOS Sideloading logo" width="200"/>
+</p>
+
+<p align="center">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-CC0%201.0-lightgrey" alt="License: CC0 1.0"/>
+  </a>
+  <a href="https://github.com/lgg/awesome-ios-sideloading/commits/master">
+    <img src="https://img.shields.io/github/last-commit/lgg/awesome-ios-sideloading" alt="Last Commit"/>
+  </a>
+  <a href="CONTRIBUTING.md">
+    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs Welcome"/>
+  </a>
+</p>
 
 > A curated list of tools and resources for sideloading apps on iOS, iPadOS, and tvOS: installers, signing utilities, self-hosted servers, JIT, pairing tools, and app sources.
 
