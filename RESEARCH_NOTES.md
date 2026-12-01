@@ -4,6 +4,12 @@
 
 This file records **why** projects were included or excluded. It is not a security audit or a claim that every advertised feature was tested. For feature-level details, follow each project’s primary README, release notes, and [compatibility table](COMPATIBILITY.md).
 
+## IPA-Decrypt (2026-12-01)
+
+[IPA-Decrypt](https://github.com/Re13orn/IPA-Decrypt) adds account-authorized App Store/TestFlight download and FairPlay decryption for research; it is not a signer. [v1.2.2](https://github.com/Re13orn/IPA-Decrypt/releases/tag/v1.2.2) includes macOS 1.2.1 and iOS 1.1.1. Mac models and iOS credentials are not interchangeable; physical-device acceptance remains incomplete.
+
+**Cautions:** disable optional plaintext password storage, prefer a separate Apple Account, and avoid HTTP LAN sharing on untrusted networks. GPL-3.0 source is published, but third-party redistribution/license questions and independent full rebuilds remain unresolved. Targeted static review found no obvious credential exfiltration; binaries were not independently audited. See [review discussion](https://github.com/lgg/awesome-ios-sideloading/pull/13#issuecomment-7314457755).
+
 ## Review of 0xdad0/awesome-iOS-security-tools
 
 Reference: **[0xdad0/awesome-iOS-security-tools](https://github.com/0xdad0/awesome-iOS-security-tools)**, a broad security/reverse-engineering list. Its purpose is different: most tools there are useful for *analyzing* iOS apps, rather than *signing, installing or refreshing* IPAs.
