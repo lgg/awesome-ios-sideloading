@@ -58,7 +58,7 @@ _Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 202
 | --- | --- |
 | Install IPAs using a free Apple Account | [AltStore Classic](https://github.com/altstoreio/AltStore), [SideStore](https://github.com/SideStore/SideStore), [Sideloadly](https://sideloadly.io/) |
 | Refresh apps without relying on a desktop session | [SideStore](https://github.com/SideStore/SideStore), [MultiStore](https://github.com/lungustefan/MultiStore), [AltStore Classic + Remote AltServer](https://github.com/altstoreio/AltStore/releases), [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) (experimental) |
-| Set up from Windows, macOS, or Linux | [iloader](https://github.com/nab138/iloader), [Impactor](https://github.com/claration/impactor), [Sideloader](https://github.com/Dadoum/Sideloader), [Splice](https://github.com/franklintra/splice) |
+| Set up from Windows, macOS, or Linux | [iloader](https://github.com/nab138/iloader), [Impactor](https://github.com/claration/impactor), [Sidelight](https://github.com/second-light/sidelight), [Sideloader](https://github.com/Dadoum/Sideloader), [Splice](https://github.com/franklintra/splice) |
 | Try sideloading from Android | [iDroidLoader](https://github.com/AvianJay/idroidloader), [iloader-android](https://github.com/Souitou-iop/iloader-android), [Termux-usbmuxd](https://github.com/usedoperative-sudo/termux-usbmuxd) (experimental; see prerequisites below) |
 | Sign apps on my iPhone with my own certificate | [Feather](https://github.com/claration/feather), [Ksign](https://github.com/Nyasami/Ksign) |
 | Run several guest apps inside one signed host | [LiveContainer](https://github.com/LiveContainer/LiveContainer) |
@@ -127,6 +127,7 @@ These smaller or newer projects offer interesting functionality, but **activity 
 - **[ModStaller](https://github.com/Crafttino21/ModStaller)** — Early-stage Linux/Windows IPA installer with Apple Account signing, Wi-Fi renewal and JIT; upstream claims iOS 27 and tvOS support, but Android-host installation is **planned, not available**.
 - **[ios-deploy](https://github.com/ios-control/ios-deploy)** — macOS command-line installation and debugging of apps on physical iOS devices; older development workflow, check recent device support.
 - **[RestoreAppStore](https://github.com/freeon1989/RestoreAppStore)** — Open-source Windows x64 tool for downloading previously acquired Apple-signed IPAs and optional USB installation; not a signer. **Unsigned releases; Apple Account secrets are passed to ipatool-cpp via process arguments.**
+- **[Sidelight](https://github.com/second-light/sidelight)** — Free macOS/Windows IPA installer for Apple devices (Apple TV included), forked from Impactor, with automatic refresh over USB, Wi-Fi or remotely through built-in Tailscale, and automatic app updates from GitHub releases; Windows builds are not yet code-signed.
 - **[Sideloadly](https://sideloadly.io/)** — Windows/macOS sideloading utility with Wi-Fi installation and optional automatic refresh. Proprietary; official website.
 - **[Sideloader](https://github.com/Dadoum/Sideloader)** — Open-source cross-platform IPA installation alternative, including Linux.
 - **[Splice](https://github.com/franklintra/splice)** — Sideloader fork adding cross-platform, multi-account refresh scheduling and installation management; community-maintained, check supported versions.
