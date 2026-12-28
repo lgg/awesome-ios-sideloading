@@ -221,6 +221,7 @@ See the **[main TrollStore project](https://github.com/opa334/TrollStore)** for 
 - **[LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN)** — Loopback networking used by SideStore-related development tools.
 - **[minimuxer](https://github.com/jkcoxson/minimuxer)** — On-device lockdown/usbmux-style connectivity library.
 - **[em_proxy](https://github.com/jkcoxson/em_proxy)** — Supporting proxy component used by SideStore-style loopback workflows.
+- **[Tether](https://github.com/viktor-svirsky/tether)** — Open-source app, installed with SideStore or AltStore, that runs a WireGuard server on the iPhone to share its connection with laptops and routers.
 
 JIT capability is **not** implied by successful IPA installation; check the app, device, iOS release, and particular JIT method.
 
