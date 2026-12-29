@@ -36,12 +36,12 @@
 | [ForgeSign](https://github.com/Mesutcydev/ForgeSign-iOS) | On-device IPA re-signing and OTA install | iOS device | Your .p12 and profile | Check releases and supported firmware |
 | [EnSign](https://github.com/cc158999/EnSign) | On-device signing and update workflow | iPhone/iPad | Certificate-based | Check upstream docs and independent security evidence |
 | [Signa](https://github.com/zwsn/Signa) | On-device IPA signing, AltStore v2 sources, and local loopback OTA install | iPhone/iPad (iOS 17.0+ claimed by maintainer) | Your .p12 and .mobileprovision (optional UDIDSign sync) | Early-stage ([v0.3.0](https://github.com/zwsn/Signa/releases/tag/v0.3.0)); default manifest endpoint (`signa-ota.udidsign.com`) only renders a `manifest.plist` pointing to `127.0.0.1` and can be replaced with a self-hosted MIT [signa-ota-worker](https://github.com/zwsn/signa-ota-worker). Unsigned manual IPA release; not independently verified |
-| [LiveContainer](https://github.com/LiveContainer/LiveContainer) | Run guest apps inside a host | Host app must first be installed via **supported signer** | Host's signing/refresh applies | Official guide rejects Sideloadly, i4/3u Tools, NB Tool and most online signers; standalone needs AltStore 2.2.1+ or SideStore 0.6.2+ |
-| [TrollStore](https://github.com/opa334/TrollStore) | Persistent installation | Depends on firmware-specific bootstrap | Exploit-based; not 7-day personal provisioning | Official supported firmware ranges only |
-| [SideInstaller](https://github.com/FrizzleM/SideInstaller) | On-device IPA install, refresh, sources and SideStore/LiveContainer setup | iOS 27+: self-pairing; earlier supported versions: existing compatible pairing file | Personal Apple Account; imported matching signing certificate; loopback or compatible direct connection | Author documents iOS 17.4+; normally needs an initial bootstrap. For apps installed by other tools, import the IPA before attempting to refresh through SideInstaller; direct VPN-free connections are not verified on iOS 18 |
+| [LiveContainer](https://github.com/LiveContainer/LiveContainer) | Run guest apps inside a host | Host app must first be installed via **supported signer** | Host's signing/refresh applies | Official guide rejects Sideloadly, i4/3u Tools, NB Tool and most online signers; standalone JIT-less mode requires the matching signing certificate/private key; see [recommended setup](README.md#start-here) |
+| [TrollStore](https://github.com/opa334/TrollStore) | Persistent installation | Depends on firmware-specific bootstrap | Exploit-based; not 7-day personal provisioning | iOS 14.0 beta 2–16.6.1, 16.7 RC (20H18), and 17.0 on compatible devices |
+| [SideInstaller](https://github.com/FrizzleM/SideInstaller) | On-device IPA install, refresh, sources and SideStore/LiveContainer setup | iOS 27+: self-pairing; earlier supported versions: existing compatible pairing file | Personal Apple Account or your own eligible certificate/profile; imported matching signing certificate; loopback or compatible direct connection | Author documents iOS 17.4+ (remote pairing for 26.4–26.x); includes Side by Side, JIT and profile inspection. Import an existing app’s IPA before refreshing it |
 | [siboot](https://github.com/FrizzleM/siboot) | SideInstaller engine in a-Shell/a-Shell mini (App Store), no extra sideloaded-app slot | iOS 27+: self-pairing; iOS 17–26: computer-generated pairing file | Personal Apple Account, own certificate; WireGuard loopback or compatible pairing/direct connection | Upstream says older iOS has not been tested on a physical iPhone; [December authentication fix tests](https://github.com/FrizzleM/siboot/blob/main/ashell/README.md#whats-been-tested) do not prove a real-account phone install |
 | [StikDebug](https://github.com/StikDebug/StikDebug) | Inspect installed provisioning profiles, exact expiry and JIT | iOS 17.4+; valid pairing file and compatible connection | Reads/manages installed profiles, not an Apple Account signer | Verify newest matching profile, including extensions; observing a new profile alone is not proof that all apps will launch after the old profile expires |
-| [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) | Self-hosted AltServer and independent profile renewal | Windows/macOS/Linux or Docker; pairing initially; running host for unattended renewal | AltStore protocol plus optional independent USB/network profile renewal | **Experimental**; unattended mode stores account credentials on host; a successful direct renewal does not establish AltStore discovery |
+| [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) | Self-hosted AltServer and independent profile renewal | Windows/macOS/Linux or Docker; pairing initially; running host for unattended renewal | AltStore protocol plus optional independent USB/network profile renewal | Unattended mode stores account credentials on host; a successful direct renewal does not establish AltStore discovery. [Export the existing signing identity](#exporting-the-altkeeper-signing-identity) |
 | [Torch](https://github.com/trollzem/torch) | macOS automated IPA signing/reinstallation (iOS/iPadOS/tvOS) | macOS host that can reach/pair devices | Free Apple Account, six-day refresh claimed by author | Small experimental project; inspect bootstrap scripts and local credential handling before using |
 | [Sideloop](https://github.com/filippofinke/sideloop) | Scheduled re-sign/reinstall over Wi-Fi | Linux/macOS Docker server; pairing initially via USB | Free Apple Account with AltServer-Linux | Device must be unlocked, nearby, and on same Wi-Fi during refresh; 2FA and credentials on server |
 | [AltDaemonModern](https://github.com/emp0ry/AltDaemonModern) | Jailbroken on-device refresh/signing | Rootless jailbreak and compatible package setup | Apple Account / AltDaemon | Requires jailbreak; **not** equivalent to SideStore on jailed devices |
@@ -55,6 +55,66 @@
 | [IPA Signer Telegram bot](https://github.com/lxdxrx/ipa-signer) | zsign IPA signing and OTA delivery through private Telegram bot | Docker host + Telegram Bot API and local Bot API server | Uploaded certificate/profile and IPA or source URL | **Sensitive identity risk**: .p12/profile and sometimes password pass through bot/chat infrastructure. Restrict user IDs, rotate secrets, and avoid your primary key |
 | [AltServer-Linux](https://github.com/NyaMisty/AltServer-Linux) | AltServer-compatible Linux daemon | Linux host | Apple-account-based signing | Older project; check recent issues/releases first |
 | [atvloadly](https://github.com/bitxeno/atvloadly) | Apple TV sideloading | Linux/OpenWrt or other supported host | Device and account dependent | tvOS support is separate from iOS |
+
+### Exporting the AltKeeper signing identity
+
+AltKeeper v0.6.1 does not expose a native `.p12` download yet; track [upstream feature request #47](https://github.com/BartolomeoRusso9/altkeeper/issues/47). The signer already stores a PKCS#8 private key at `state/sideload/<SHA256 of Apple ID>/key` and has an internal [PKCS#12 export method](https://github.com/BartolomeoRusso9/altkeeper/blob/v0.6.1/vendor/isideload/src/sideload/cert_identity.rs#L40-L96). The key appears when AltKeeper actually signs an IPA, not necessarily when it only renews a profile.
+
+For the initial setup, use the matching `.p12` from your existing signing tool if available. Otherwise, obtain the existing identity locally:
+
+1. After installing LiveContainer with AltKeeper, find the key inside the AltKeeper working directory. Export LiveContainer's current installed `.mobileprovision` profile from the phone, without removing it: [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) provides `provision dump` (see its device connection instructions; on supported setups run `python -m pymobiledevice3 provision dump profiles` after creating the output directory). You can also use an existing exported copy of the current profile.
+2. On the computer, install the `cryptography` Python dependency (`python -m pip install cryptography`). Save the following snippet locally as `export-signing-identity.py`. It reads only the existing files, matches the certificate's public key to the private key, and prompts for an archive password.
+
+   ```python
+   import getpass
+   import os
+   import plistlib
+   import sys
+   from pathlib import Path
+
+   from cryptography import x509
+   from cryptography.hazmat.primitives import hashes, serialization
+   from cryptography.hazmat.primitives.serialization import pkcs12
+
+   key_path, profile_path, output_path = map(Path, sys.argv[1:])
+   key = serialization.load_der_private_key(key_path.read_bytes(), password=None)
+   raw = profile_path.read_bytes()
+   start = raw.index(b"<?xml")
+   end = raw.index(b"</plist>", start) + len(b"</plist>")
+   profile = plistlib.loads(raw[start:end])
+   matches = [
+       cert for cert in map(x509.load_der_x509_certificate, profile["DeveloperCertificates"])
+       if cert.public_key() == key.public_key()
+   ]
+   if len(matches) != 1:
+       raise SystemExit("Expected one matching certificate in the current profile.")
+   password = getpass.getpass("Export password: ").encode()
+   if not password or password != getpass.getpass("Confirm password: ").encode():
+       raise SystemExit("Passwords must match and cannot be empty.")
+   encryption = (
+       serialization.PrivateFormat.PKCS12.encryption_builder()
+       .kdf_rounds(20000)
+       .key_cert_algorithm(pkcs12.PBES.PBESv1SHA1And3KeyTripleDESCBC)
+       .hmac_hash(hashes.SHA1())
+       .build(password)
+   )
+   data = pkcs12.serialize_key_and_certificates(
+       b"Apple Development", key, matches[0], None, encryption
+   )
+   with os.fdopen(os.open(output_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as file:
+       file.write(data)
+   print(f"Exported {output_path}")
+   ```
+
+3. Run it with the key file, current profile and a new output file:
+
+   ```sh
+   python export-signing-identity.py path/to/key path/to/LiveContainer.mobileprovision signing.p12
+   ```
+
+4. Transfer the resulting archive privately and import it in LiveContainer → Settings → Import Certificate and SideInstaller → Tools → Certificates → Import Certificate while using the same developer team. Run the JIT-less test before relying on the container. Do not upload the private key, profile, pairing record, password or archive to a third party. The local conversion does not request, revoke, or replace Apple certificates.
+
+If the key is missing or does not match the current profile, stop and check the signing identity; do not revoke an existing certificate just to complete the export. This local conversion is based on the source format and was verified with generated test data, not a physical iPhone or a live Apple Account.
 
 ## Signing, metadata, and server dependencies
 
@@ -107,12 +167,12 @@ Free personal-development provisioning normally expires after **7 days**, and th
 ### TrollStore
 
 - Support is tied to vulnerable iOS/iPadOS firmware, **not just hardware generation**.
-- The original TrollStore documents iOS **14.0 beta 2–16.6.1**, **16.7 RC**, and **17.0** on compatible devices; check [official install documentation](https://github.com/opa334/TrollStore) and the exact build.
+- The original TrollStore documents iOS **14.0 beta 2–16.6.1**, **16.7 RC (build 20H18)**, and **17.0** on compatible devices; check [official install documentation](https://github.com/opa334/TrollStore) and the exact build.
 - [TrollInstallerX](https://github.com/alfiecg24/TrollInstallerX) and [TrollRestore](https://github.com/JJTech0130/TrollRestore) cover particular installation paths and do not expand the exploit's supported OS range.
 
 ### JIT: do not promise blanket compatibility
 
-A JIT tool successfully connecting to a phone does not prove that an emulator or other target app can run JIT. Modern versions also require the **target application** to support applicable JIT allocator/debugger paths; see [StikJIT integration](https://github.com/StikDebug/StikJIT/blob/main/INTEGRATION.md). App support changes between iOS revisions. The [SideStore JIT guide](https://docs.sidestore.io/docs/advanced/jit) maintains current caveats. [StikDebug](https://github.com/StikDebug/StikDebug) and [SideJITServer](https://github.com/nythepegasus/SideJITServer) use different routes; always follow the chosen tool's latest prerequisites.
+A JIT tool successfully connecting to a phone does not prove that an emulator or other target app can run JIT. Modern versions also require the **target application** to support applicable JIT allocator/debugger paths; see [StikJIT integration](https://github.com/StikDebug/StikJIT/blob/main/INTEGRATION.md). App support changes between iOS revisions. [SideInstaller](https://github.com/FrizzleM/SideInstaller#jit) enables JIT through a debugger for compatible development-signed apps, including guest apps in LiveContainer. [LiveContainer’s JIT and JIT-less modes](https://livecontainer.github.io/docs/guides/jit-support) serve different needs: JIT-less does not require JIT to launch a guest app. [StikDebug](https://github.com/StikDebug/StikDebug) and [SideJITServer](https://github.com/nythepegasus/SideJITServer) use different routes; always follow the chosen tool's latest prerequisites.
 
 ### On-device signing is not automatic 7-day renewal
 

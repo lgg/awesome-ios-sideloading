@@ -23,7 +23,7 @@
 
 This list focuses on **the sideloading ecosystem itself**, not collections of modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
 
-_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. SideInstaller, siboot, StikDebug and AltKeeper reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
+_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug and AltKeeper reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
 
 ## Contents
 
@@ -54,20 +54,95 @@ _Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 202
 
 ## Start here
 
-| I want to… | Good starting points |
-| --- | --- |
-| Install IPAs using a free Apple Account | [AltStore Classic](https://github.com/altstoreio/AltStore), [SideStore](https://github.com/SideStore/SideStore), [Sideloadly](https://sideloadly.io/) |
-| Refresh apps without relying on a desktop session | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [siboot](https://github.com/FrizzleM/siboot), [SideStore](https://github.com/SideStore/SideStore), [MultiStore](https://github.com/lungustefan/MultiStore), [AltStore Classic + Remote AltServer](https://github.com/altstoreio/AltStore/releases), [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) (experimental) |
-| Set up from Windows, macOS, or Linux | [iloader](https://github.com/nab138/iloader), [Impactor](https://github.com/claration/impactor), [Sidelight](https://github.com/second-light/sidelight), [Sideloader](https://github.com/Dadoum/Sideloader), [Splice](https://github.com/franklintra/splice) |
-| Try sideloading from Android | [iDroidLoader](https://github.com/AvianJay/idroidloader), [iloader-android](https://github.com/Souitou-iop/iloader-android), [Termux-usbmuxd](https://github.com/usedoperative-sudo/termux-usbmuxd) (experimental; see prerequisites below) |
-| Sign apps on my iPhone with my own certificate | [Feather](https://github.com/claration/feather), [Ksign](https://github.com/Nyasami/Ksign) |
-| Run several guest apps inside one signed host | [LiveContainer](https://github.com/LiveContainer/LiveContainer) |
-| Install apps without 7-day free-account expiration on **supported** iOS versions | [TrollStore](https://github.com/opa334/TrollStore) |
-| Enable JIT in compatible apps | [StikDebug](https://github.com/StikDebug/StikDebug), [SideJITServer](https://github.com/nythepegasus/SideJITServer) |
-| Inspect installed provisioning profiles and expiration dates | [StikDebug (Tools → App Expiry)](https://github.com/StikDebug/StikDebug), [SideInstaller](https://github.com/FrizzleM/SideInstaller) |
-| Manage or generate device pairing records | [iloader](https://github.com/nab138/iloader), [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+For routine sideloading with a free Apple Account, use [LiveContainer](https://github.com/LiveContainer/LiveContainer) as the single installed host and [SideInstaller](https://github.com/FrizzleM/SideInstaller) inside it to manage installations, updates and signing. Choose the initial setup based on your iOS version.
 
-**Read [COMPATIBILITY.md](COMPATIBILITY.md)** before choosing a method. A tool's existence does not mean it works on every iOS version, device, region, or signing method.
+### iOS 17.4–26.x: set up once from a computer
+
+1. Install [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper/releases) on Windows, macOS or Linux. Connect the iPhone, trust the computer, enable Developer Mode if prompted, sign in with your Apple Account and export the pairing file. For iOS 26.4 and later in this range, use a [compatible remote pairing record](https://github.com/FrizzleM/SideInstaller#ios-264-to-26x-a-remote-pairing-file); [iloader](https://github.com/nab138/iloader) can generate one if needed.
+2. In AltKeeper, add the official LiveContainer source and install **LiveContainer** (the standalone app, not the combined build).
+
+   ```text
+   https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json
+   ```
+
+3. Export the matching signing certificate and private key as a password-protected `.p12` ([AltKeeper export instructions](COMPATIBILITY.md#exporting-the-altkeeper-signing-identity)). Transfer it and the pairing file privately to the iPhone. In LiveContainer, open Settings → Import Certificate, select the file and enter its password; run [JIT-less Mode Diagnose → Test JIT-Less Mode](https://livecontainer.github.io/docs/installation/standalone#jit-less-mode).
+4. In LiveContainer, open Sources and add the official SideInstaller source. Install SideInstaller **inside LiveContainer**.
+
+   ```text
+   https://raw.githubusercontent.com/FrizzleM/SideInstaller/main/frizzlem.json
+   ```
+
+5. Open SideInstaller, sign in with the same Apple Account and developer team, import the pairing file and the matching certificate from Tools → Certificates. Set up [the connection](https://github.com/FrizzleM/SideInstaller#couldnt-connect-to-this-iphone), including WireGuard loopback if required.
+6. In SideInstaller, add the official LiveContainer source.
+
+   ```text
+   https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json
+   ```
+
+7. Back up your LiveContainer data before replacing the host. Install LiveContainer from that source **over your existing installation**, retaining its bundle ID, developer team and app data. SideInstaller may close while iOS replaces its host. This step gives SideInstaller the IPA it needs to manage future updates and refreshes.
+8. Reopen LiveContainer; if needed, reimport the same certificate and re-run the JIT-less test. Reopen SideInstaller → My Apps → LiveContainer and test Refresh. Confirm the guest apps and their data still open.
+
+**Result:** one of the three active free-account app slots is occupied by LiveContainer; two remain free, provided you have no other separately sideloaded apps. Subsequent installs, updates and refreshes can be managed on the iPhone.
+
+### iOS 27 and newer: set up directly on the iPhone
+
+1. Install [a-Shell mini](https://apps.apple.com/app/id1543537943) (or [a-Shell](https://apps.apple.com/app/id1473805438)) and [WireGuard](https://apps.apple.com/app/id1441195209) from the App Store.
+2. Follow the [official siboot setup instructions](https://github.com/FrizzleM/siboot/tree/main/ashell#running-it) and configure its WireGuard loopback. Developer Mode, Wi-Fi and local network access are required. Open a-Shell and install siboot:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh | sh
+   ```
+
+3. In siboot, select Install → SideInstaller → Install and complete the initial pairing in iOS Settings when prompted. Alternatively, run the following command and follow the [official SideInstaller installation guide](https://sideinstaller.net/install.html):
+
+   ```sh
+   siboot install sideinstaller
+   ```
+
+4. Open SideInstaller and sign in with the same Apple Account used by siboot. The initial install hands off the pairing record and signing certificate. In SideInstaller, add the official LiveContainer source and install **LiveContainer** (standalone).
+
+   ```text
+   https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json
+   ```
+
+5. From SideInstaller → Tools → Certificates, export the active signing certificate as a `.p12`. Import it in LiveContainer → Settings → Import Certificate and complete the [JIT-less mode test](https://livecontainer.github.io/docs/installation/standalone#jit-less-mode).
+6. In LiveContainer, open Sources and add the official SideInstaller source. Install SideInstaller **inside LiveContainer**.
+
+   ```text
+   https://raw.githubusercontent.com/FrizzleM/SideInstaller/main/frizzlem.json
+   ```
+
+7. Open the copy of SideInstaller inside LiveContainer. Sign in with the same Apple Account and developer team; import the pairing file and matching signing certificate.
+8. In that copy of SideInstaller, add the official LiveContainer source.
+
+   ```text
+   https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json
+   ```
+
+9. Back up any existing LiveContainer data. Install LiveContainer over the existing installation without changing its bundle ID or signing team. Reopen LiveContainer, reimport the certificate and test JIT-less if needed.
+10. Open the copy of SideInstaller inside LiveContainer → My Apps → LiveContainer and verify Refresh and your guest apps. Only then remove the separately installed SideInstaller.
+
+**Result:** one active sideloaded-app slot is occupied by LiveContainer, leaving two free on a free Apple Account if there are no other sideloaded apps. No computer is needed for either setup or subsequent refreshes.
+
+### Find a tool by task
+
+| I want to… | Recommended starting points (in priority order) |
+| --- | --- |
+| Install IPAs using a free Apple Account | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) |
+| Refresh apps directly on my iPhone | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [siboot](https://github.com/FrizzleM/siboot) |
+| Set up from Windows, macOS or Linux | [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper), [iloader](https://github.com/nab138/iloader), [Impactor](https://github.com/claration/impactor) |
+| Set up directly on my iPhone (iOS 27+) | [siboot](https://github.com/FrizzleM/siboot) + [SideInstaller](https://github.com/FrizzleM/SideInstaller) |
+| Install apps from Android | [iDroidLoader](https://github.com/AvianJay/idroidloader), [iloader-android](https://github.com/Souitou-iop/iloader-android) |
+| Install apps on another iPhone from my iPhone | [SideInstaller — Tools → Side by Side](https://github.com/FrizzleM/SideInstaller) |
+| Sign apps using my own certificate | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [Feather](https://github.com/claration/feather), [Ksign](https://github.com/Nyasami/Ksign) |
+| Run multiple guest apps inside one signed host | [LiveContainer](https://github.com/LiveContainer/LiveContainer) |
+| Automatically renew signatures from a computer or home server | [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) |
+| Install apps without the 7-day limit on compatible iOS versions | [TrollStore](https://github.com/opa334/TrollStore) (iOS 14.0 beta 2–16.6.1, 16.7 RC — build 20H18, 17.0) |
+| Enable JIT in compatible apps | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [StikDebug](https://github.com/StikDebug/StikDebug), [SideJITServer](https://github.com/nythepegasus/SideJITServer) |
+| Inspect installed provisioning profiles and their expiration dates | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [StikDebug — Tools → App Expiry](https://github.com/StikDebug/StikDebug) |
+| Create and export device pairing records | [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper), [iloader](https://github.com/nab138/iloader), [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for signing, device and connection requirements. Keep pairing records and signing keys private.
 
 ## Projects
 
@@ -88,9 +163,9 @@ Short descriptions deliberately keep this page readable. Technical prerequisites
 - **[SideKick](https://github.com/huzaifah1530-bot/SideKick)** — SideStore-derived iOS app manager with IPA library, GitHub Releases/Actions update tracking, multiple Apple Account identities and LiveContainer integration. **Early prerelease v0.10.0:** maintainer explicitly says many advanced functions are still being integrated/tested; requires SideStore-compatible signing and device setup.
 - **[DLiPA](https://github.com/AhmedBafkir/DLiPA)** — On-device iOS 13+ App Store client for authorized Apple Account downloads, older versions, storefront choice and multiple accounts. [v1.4](https://github.com/AhmedBafkir/DLiPA/releases/tag/v1.4) ships an IPA; **App Store FairPlay/entitlements still apply** and the maintainer warns that its direct-install workflow may not preserve normal update behavior.
 - **[siboot](https://github.com/FrizzleM/siboot)** — SideInstaller's official port to the App Store terminals a-Shell and a-Shell mini: on-device IPA signing, installation, renewal and pairing management without using an additional sideloaded-app slot. iOS 27+ self-pairing; earlier iOS requires a computer-generated pairing file and is **not yet verified on a real iPhone by upstream**. [Setup and test status](https://github.com/FrizzleM/siboot/tree/main/ashell).
-- **[SideInstaller](https://github.com/FrizzleM/SideInstaller)** — On-device Apple Account IPA installer, app-source manager, profile renewal, certificate/pairing management and SideStore/LiveContainer setup. Supports running inside LiveContainer; refreshing other installers' apps may require importing their IPA. Self-pairing on supported iOS 27+ devices; older supported versions need a pairing file. **Use only [the author's official download site](https://sideinstaller.net/).**
+- **[SideInstaller](https://github.com/FrizzleM/SideInstaller)** — On-device IPA installation and refresh using an Apple Account or your own certificate/profile; includes sources, JIT, profile diagnostics, pairing management and Side by Side installation onto another iPhone. Runs inside LiveContainer; import an existing app's IPA before refreshing it. Self-pairing on iOS 27+; earlier supported versions require a compatible pairing file. [Official download site](https://sideinstaller.net/).
 - **[SideStore](https://github.com/SideStore/SideStore)** — AltStore-derived sideloading manager that installs and refreshes apps on-device after setup. **Avoid 0.6.4 and earlier for current sign-in:** [0.6.4 release notes](https://github.com/SideStore/SideStore/releases/tag/0.6.4) explicitly warn authentication is broken; later alpha/nightly builds may still have issues.
-- **[TrollStore](https://github.com/opa334/TrollStore)** — Installs IPAs persistently via a CoreTrust vulnerability on **specific older firmware versions only**.
+- **[TrollStore](https://github.com/opa334/TrollStore)** — Installs IPAs persistently via a CoreTrust vulnerability on iOS 14.0 beta 2–16.6.1, 16.7 RC (20H18), and 17.0 on compatible devices.
 
 ### Emerging on-device signers
 
@@ -148,7 +223,7 @@ These unofficial projects explore using Android as the installation or pairing h
 - **[AltDaemonModern](https://github.com/emp0ry/AltDaemonModern)** — Rootless-jailbreak-specific AltStore/AltDaemon adaptation for on-device signing; **not** a no-jailbreak alternative.
 - **[KeepAlive](https://github.com/oli-zr/keepalive)** — macOS menu-bar app that rebuilds and re-installs **your own Xcode projects** before free developer profiles expire via `xcodebuild` and `devicectl`; requires macOS 14+, Xcode 15+ and a periodically reachable iPhone. **Not a generic IPA refresher.**
 - **[iPhoneLoadly](https://github.com/lemehavit/iPhoneLoadly)** — Experimental **Debian 13 amd64** self-hosted Rust signer with Apple Account/2FA, one-time USB pairing, Wi-Fi installation and scheduled renewal before free-signing expiry. [v0.3.0-alpha.5](https://github.com/lemehavit/iPhoneLoadly/releases/tag/v0.3.0-alpha.5) ships Linux tarball and checksum; **requires an always-on host**, and pairing/auth data must stay behind private authenticated HTTPS.
-- **[AltKeeper](https://github.com/BartolomeoRusso9/altkeeper)** — **Experimental** AltServer-compatible service for iOS 17+, with Windows/macOS/Linux builds, Docker, a web UI, built-in Anisette V3 and independent profile renewal over USB or network. AltServer discovery and direct renewal are distinct workflows; unattended renewal uses stored Apple Account credentials. Read upstream security notes.
+- **[AltKeeper](https://github.com/BartolomeoRusso9/altkeeper)** — Cross-platform IPA signing, source-based installation, pairing export and independent provisioning-profile renewal over USB or Wi-Fi, with a web UI, Docker and built-in Anisette V3. Its direct renewal is separate from AltServer discovery; unattended renewal uses stored Apple Account credentials. [Certificate export request](https://github.com/BartolomeoRusso9/altkeeper/issues/47).
 - **[AltServer macOS 27 Anisette Fix](https://github.com/kimziro/altserver-macos27-anisette-fix)** — **Unofficial experimental** patched AltServer for **Apple Silicon macOS 27**, addressing specific Anisette identity/`machineID` installation failures. v1.3.3 includes a companion AltStore build; only a narrow USB install scenario is reported tested, **not unattended refresh or all Apple login errors**.
 - **[AltServer-Linux](https://github.com/NyaMisty/AltServer-Linux)** — Linux port of the AltServer protocol/CLI; review current compatibility and maintenance before deployment.
 - **[anisette-v3-server](https://github.com/Dadoum/anisette-v3-server)** — Self-hosted Anisette v1/v3 identity service compatible with SideStore-style signing and AltServer-Linux; Apple authentication changes can break compatibility.
