@@ -70,8 +70,6 @@ If the signing key is absent or its Apple certificate is missing, revoked or exp
 
 **Security:** the dashboard uses HTTP, not HTTPS. Export locally on the AltKeeper computer, rather than over an untrusted network. The saved Apple Account password is stored in clear text in the host's protected account state. The exported archive and its own password are sensitive: keep them private, do not upload them to third-party services, and do not publish pairing files. See the [official export guide](https://github.com/BartolomeoRusso9/altkeeper/blob/v0.7.0/docs/en/accounts-and-renewals.md#export-the-signing-certificate).
 
-**Verification status:** upstream tested reopening the generated PKCS#12, matching the certificate and key, rejection of a wrong password, and the dashboard's missing-key path and simulated download. The maintainer explicitly did not test export with a real Apple Account or import into LiveContainer/SideInstaller. The catalog's earlier migration test used an already available matching certificate; end-to-end testing of a clean bootstrap with the new exporter on a physical iPhone remains unverified.
-
 ## Signing, metadata, and server dependencies
 
 | Tool | Role | Key limitation |
@@ -195,7 +193,7 @@ Newer iOS versions can require **remote pairing** records rather than older lock
 
 - **AltServer mode:** responds to AltStore Classic's installation and refresh requests on the local network, without requiring the Apple password on the AltKeeper host for this mode.
 - **Standalone `renew` / scheduled mode:** renews provisioning profiles without opening AltStore, but requires Apple Account credentials stored on the host. The upstream README says the password is stored **in clear text** in a permission-restricted `account.json`.
-- **Signing identity export:** v0.7.0 adds a read-only `.p12` download from the Apple ID card; see [requirements and verification status](#exporting-the-altkeeper-signing-identity).
+- **Signing identity export:** v0.7.0 adds a read-only `.p12` download from the Apple ID card; see [export instructions](#exporting-the-altkeeper-signing-identity).
 - **Upstream tests:** documented on macOS and Debian x86-64 Docker with real devices; Windows 10 native build, tests and interactive login were verified, while some end-to-end Windows and long-duration scenarios remained unverified at the time of review.
 - **Status:** experimental; expiration-day behavior and long-running operation need separate verification. The current [upstream README](https://github.com/BartolomeoRusso9/altkeeper) also documents built-in Anisette V3 and JIT dashboard/API support for compatible devices, Developer Mode and mounted Developer Disk Images. These are distinct from profile renewal.
 
