@@ -23,7 +23,7 @@
 
 This list focuses on **the sideloading ecosystem itself**, not collections of modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
 
-_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
+_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. SideInstaller, siboot, StikDebug and AltKeeper reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
 
 ## Contents
 
@@ -57,13 +57,14 @@ _Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 202
 | I want to… | Good starting points |
 | --- | --- |
 | Install IPAs using a free Apple Account | [AltStore Classic](https://github.com/altstoreio/AltStore), [SideStore](https://github.com/SideStore/SideStore), [Sideloadly](https://sideloadly.io/) |
-| Refresh apps without relying on a desktop session | [SideStore](https://github.com/SideStore/SideStore), [MultiStore](https://github.com/lungustefan/MultiStore), [AltStore Classic + Remote AltServer](https://github.com/altstoreio/AltStore/releases), [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) (experimental) |
+| Refresh apps without relying on a desktop session | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [siboot](https://github.com/FrizzleM/siboot), [SideStore](https://github.com/SideStore/SideStore), [MultiStore](https://github.com/lungustefan/MultiStore), [AltStore Classic + Remote AltServer](https://github.com/altstoreio/AltStore/releases), [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) (experimental) |
 | Set up from Windows, macOS, or Linux | [iloader](https://github.com/nab138/iloader), [Impactor](https://github.com/claration/impactor), [Sidelight](https://github.com/second-light/sidelight), [Sideloader](https://github.com/Dadoum/Sideloader), [Splice](https://github.com/franklintra/splice) |
 | Try sideloading from Android | [iDroidLoader](https://github.com/AvianJay/idroidloader), [iloader-android](https://github.com/Souitou-iop/iloader-android), [Termux-usbmuxd](https://github.com/usedoperative-sudo/termux-usbmuxd) (experimental; see prerequisites below) |
 | Sign apps on my iPhone with my own certificate | [Feather](https://github.com/claration/feather), [Ksign](https://github.com/Nyasami/Ksign) |
 | Run several guest apps inside one signed host | [LiveContainer](https://github.com/LiveContainer/LiveContainer) |
 | Install apps without 7-day free-account expiration on **supported** iOS versions | [TrollStore](https://github.com/opa334/TrollStore) |
 | Enable JIT in compatible apps | [StikDebug](https://github.com/StikDebug/StikDebug), [SideJITServer](https://github.com/nythepegasus/SideJITServer) |
+| Inspect installed provisioning profiles and expiration dates | [StikDebug (Tools → App Expiry)](https://github.com/StikDebug/StikDebug), [SideInstaller](https://github.com/FrizzleM/SideInstaller) |
 | Manage or generate device pairing records | [iloader](https://github.com/nab138/iloader), [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
 
 **Read [COMPATIBILITY.md](COMPATIBILITY.md)** before choosing a method. A tool's existence does not mean it works on every iOS version, device, region, or signing method.
@@ -86,7 +87,8 @@ Short descriptions deliberately keep this page readable. Technical prerequisites
 - **[Scarlet](https://usescarlet.com/)** — Proprietary on-device app installer and source manager with direct-install, certificate-based and computer-assisted methods; shared certificates can be revoked. [Developer's GitHub page](https://github.com/DebianArch64/Scarlet).
 - **[SideKick](https://github.com/huzaifah1530-bot/SideKick)** — SideStore-derived iOS app manager with IPA library, GitHub Releases/Actions update tracking, multiple Apple Account identities and LiveContainer integration. **Early prerelease v0.10.0:** maintainer explicitly says many advanced functions are still being integrated/tested; requires SideStore-compatible signing and device setup.
 - **[DLiPA](https://github.com/AhmedBafkir/DLiPA)** — On-device iOS 13+ App Store client for authorized Apple Account downloads, older versions, storefront choice and multiple accounts. [v1.4](https://github.com/AhmedBafkir/DLiPA/releases/tag/v1.4) ships an IPA; **App Store FairPlay/entitlements still apply** and the maintainer warns that its direct-install workflow may not preserve normal update behavior.
-- **[SideInstaller](https://github.com/FrizzleM/SideInstaller)** — On-device AltStore Classic, SideStore and LiveContainer + SideStore setup, with self-pairing on supported iOS 27+ devices; earlier supported versions require an existing compatible pairing file. SideInstaller itself must first be installed through an eligible bootstrap method. **Use only [the author's official download site](https://sideinstaller.net/).**
+- **[siboot](https://github.com/FrizzleM/siboot)** — SideInstaller's official port to the App Store terminals a-Shell and a-Shell mini: on-device IPA signing, installation, renewal and pairing management without using an additional sideloaded-app slot. iOS 27+ self-pairing; earlier iOS requires a computer-generated pairing file and is **not yet verified on a real iPhone by upstream**. [Setup and test status](https://github.com/FrizzleM/siboot/tree/main/ashell).
+- **[SideInstaller](https://github.com/FrizzleM/SideInstaller)** — On-device Apple Account IPA installer, app-source manager, profile renewal, certificate/pairing management and SideStore/LiveContainer setup. Supports running inside LiveContainer; refreshing other installers' apps may require importing their IPA. Self-pairing on supported iOS 27+ devices; older supported versions need a pairing file. **Use only [the author's official download site](https://sideinstaller.net/).**
 - **[SideStore](https://github.com/SideStore/SideStore)** — AltStore-derived sideloading manager that installs and refreshes apps on-device after setup. **Avoid 0.6.4 and earlier for current sign-in:** [0.6.4 release notes](https://github.com/SideStore/SideStore/releases/tag/0.6.4) explicitly warn authentication is broken; later alpha/nightly builds may still have issues.
 - **[TrollStore](https://github.com/opa334/TrollStore)** — Installs IPAs persistently via a CoreTrust vulnerability on **specific older firmware versions only**.
 
@@ -146,7 +148,7 @@ These unofficial projects explore using Android as the installation or pairing h
 - **[AltDaemonModern](https://github.com/emp0ry/AltDaemonModern)** — Rootless-jailbreak-specific AltStore/AltDaemon adaptation for on-device signing; **not** a no-jailbreak alternative.
 - **[KeepAlive](https://github.com/oli-zr/keepalive)** — macOS menu-bar app that rebuilds and re-installs **your own Xcode projects** before free developer profiles expire via `xcodebuild` and `devicectl`; requires macOS 14+, Xcode 15+ and a periodically reachable iPhone. **Not a generic IPA refresher.**
 - **[iPhoneLoadly](https://github.com/lemehavit/iPhoneLoadly)** — Experimental **Debian 13 amd64** self-hosted Rust signer with Apple Account/2FA, one-time USB pairing, Wi-Fi installation and scheduled renewal before free-signing expiry. [v0.3.0-alpha.5](https://github.com/lemehavit/iPhoneLoadly/releases/tag/v0.3.0-alpha.5) ships Linux tarball and checksum; **requires an always-on host**, and pairing/auth data must stay behind private authenticated HTTPS.
-- **[AltKeeper](https://github.com/BartolomeoRusso9/altkeeper)** — **Experimental** self-hosted AltServer-compatible service for iOS 17+, with Docker, a web UI, and profile-renewal commands. Can serve AltStore Classic over home Wi-Fi; unattended renewal requires Apple credentials stored on the server. Read the upstream test-status and security notes.
+- **[AltKeeper](https://github.com/BartolomeoRusso9/altkeeper)** — **Experimental** AltServer-compatible service for iOS 17+, with Windows/macOS/Linux builds, Docker, a web UI, built-in Anisette V3 and independent profile renewal over USB or network. AltServer discovery and direct renewal are distinct workflows; unattended renewal uses stored Apple Account credentials. Read upstream security notes.
 - **[AltServer macOS 27 Anisette Fix](https://github.com/kimziro/altserver-macos27-anisette-fix)** — **Unofficial experimental** patched AltServer for **Apple Silicon macOS 27**, addressing specific Anisette identity/`machineID` installation failures. v1.3.3 includes a companion AltStore build; only a narrow USB install scenario is reported tested, **not unattended refresh or all Apple login errors**.
 - **[AltServer-Linux](https://github.com/NyaMisty/AltServer-Linux)** — Linux port of the AltServer protocol/CLI; review current compatibility and maintenance before deployment.
 - **[anisette-v3-server](https://github.com/Dadoum/anisette-v3-server)** — Self-hosted Anisette v1/v3 identity service compatible with SideStore-style signing and AltServer-Linux; Apple authentication changes can break compatibility.
@@ -215,7 +217,7 @@ See the **[main TrollStore project](https://github.com/opa334/TrollStore)** for 
 
 ### JIT and local networking
 
-- **[StikDebug](https://github.com/StikDebug/StikDebug)** — On-device debugger and JIT enabler; supported apps and iOS builds are version-dependent.
+- **[StikDebug](https://github.com/StikDebug/StikDebug)** — On-device debugger and JIT enabler for iOS 17.4+, with **App Expiry** to inspect actual installed provisioning profiles and their expiry dates, plus profile import/removal. Useful for verifying renewal independently of an installer's cached countdown; requires compatible pairing and connectivity.
 - **[StikJIT framework](https://github.com/StikDebug/StikJIT)** — XCFramework for developers integrating on-device JIT workflows; a library, **not** a replacement for the StikDebug end-user app.
 - **[SideJITServer](https://github.com/nythepegasus/SideJITServer)** — Desktop-assisted JIT activation for compatible iOS devices.
 - **[LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN)** — Loopback networking used by SideStore-related development tools.
