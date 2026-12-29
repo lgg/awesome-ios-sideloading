@@ -23,7 +23,7 @@
 
 This list focuses on **the sideloading ecosystem itself** and closely related native execution environments with documented sideloading or JIT workflows, not general app collections or modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
 
-_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug, AltKeeper and local VPN alternatives reviewed: 2026-12-29. Emulation and compatibility layers reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
+_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug, AltKeeper and local VPN alternatives reviewed: 2026-12-29. Emulation and compatibility layers reviewed: 2026-12-29. AltKeeper signing identity export reviewed: 2026-12-30. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
 
 ## Contents
 
@@ -64,14 +64,14 @@ For routine sideloading with a free Apple Account, use [LiveContainer](https://g
 
 ### iOS 17.4–26.x: set up once from a computer
 
-1. Install [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper/releases) on Windows, macOS or Linux. Connect the iPhone, trust the computer, enable Developer Mode if prompted, sign in with your Apple Account and export the pairing file. For iOS 26.4 and later in this range, use a [compatible remote pairing record](https://github.com/FrizzleM/SideInstaller#ios-264-to-26x-a-remote-pairing-file); [iloader](https://github.com/nab138/iloader) can generate one if needed.
+1. Install [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper/releases) **v0.7.0 or newer** on Windows, macOS or Linux. Connect the iPhone, trust the computer, enable Developer Mode if prompted, sign in with your Apple Account, save its password on the host and export the pairing file. For iOS 26.4 and later in this range, use a [compatible remote pairing record](https://github.com/FrizzleM/SideInstaller#ios-264-to-26x-a-remote-pairing-file); [iloader](https://github.com/nab138/iloader) can generate one if needed.
 2. In AltKeeper, add the official LiveContainer source and install **LiveContainer** (the standalone app, not the combined build).
 
    ```text
    https://github.com/LiveContainer/LiveContainer/releases/download/nightly/apps_nightly.json
    ```
 
-3. Export the matching signing certificate and private key as a password-protected `.p12` ([AltKeeper export instructions](COMPATIBILITY.md#exporting-the-altkeeper-signing-identity)). Transfer it and the pairing file privately to the iPhone. In LiveContainer, open Settings → Import Certificate, select the file and enter its password; run [JIT-less Mode Diagnose → Test JIT-Less Mode](https://livecontainer.github.io/docs/installation/standalone#jit-less-mode).
+3. In AltKeeper, open Settings → Apple ID → **Export signing certificate (.p12)**, choose a password and select Download ([requirements and export instructions](COMPATIBILITY.md#exporting-the-altkeeper-signing-identity)). Transfer the exported signing identity and pairing file privately to the iPhone. In LiveContainer, open Settings → Import Certificate, select the file and enter its password; run [JIT-less Mode Diagnose → Test JIT-Less Mode](https://livecontainer.github.io/docs/installation/standalone#jit-less-mode).
 4. In LiveContainer, open Sources and add the official SideInstaller source. Install SideInstaller **inside LiveContainer**.
 
    ```text
@@ -242,7 +242,7 @@ These unofficial projects explore using Android as the installation or pairing h
 - **[AltDaemonModern](https://github.com/emp0ry/AltDaemonModern)** — Rootless-jailbreak-specific AltStore/AltDaemon adaptation for on-device signing; **not** a no-jailbreak alternative.
 - **[KeepAlive](https://github.com/oli-zr/keepalive)** — macOS menu-bar app that rebuilds and re-installs **your own Xcode projects** before free developer profiles expire via `xcodebuild` and `devicectl`; requires macOS 14+, Xcode 15+ and a periodically reachable iPhone. **Not a generic IPA refresher.**
 - **[iPhoneLoadly](https://github.com/lemehavit/iPhoneLoadly)** — Experimental **Debian 13 amd64** self-hosted Rust signer with Apple Account/2FA, one-time USB pairing, Wi-Fi installation and scheduled renewal before free-signing expiry. [v0.3.0-alpha.5](https://github.com/lemehavit/iPhoneLoadly/releases/tag/v0.3.0-alpha.5) ships Linux tarball and checksum; **requires an always-on host**, and pairing/auth data must stay behind private authenticated HTTPS.
-- **[AltKeeper](https://github.com/BartolomeoRusso9/altkeeper)** — Cross-platform IPA signing, source-based installation, pairing export and independent provisioning-profile renewal over USB or Wi-Fi, with a web UI, Docker and built-in Anisette V3. Its direct renewal is separate from AltServer discovery; unattended renewal uses stored Apple Account credentials. [Certificate export request](https://github.com/BartolomeoRusso9/altkeeper/issues/47).
+- **[AltKeeper](https://github.com/BartolomeoRusso9/altkeeper)** — Cross-platform IPA signing, source-based installation, pairing export and independent provisioning-profile renewal over USB or Wi-Fi, with a web UI, Docker and built-in Anisette V3. [v0.7.0](https://github.com/BartolomeoRusso9/altkeeper/releases/tag/v0.7.0) adds native password-protected `.p12` export of the existing signing identity for LiveContainer and SideInstaller. Direct renewal is separate from AltServer discovery; unattended renewal uses stored Apple Account credentials.
 - **[AltServer macOS 27 Anisette Fix](https://github.com/kimziro/altserver-macos27-anisette-fix)** — **Unofficial experimental** patched AltServer for **Apple Silicon macOS 27**, addressing specific Anisette identity/`machineID` installation failures. v1.3.3 includes a companion AltStore build; only a narrow USB install scenario is reported tested, **not unattended refresh or all Apple login errors**.
 - **[AltServer-Linux](https://github.com/NyaMisty/AltServer-Linux)** — Linux port of the AltServer protocol/CLI; review current compatibility and maintenance before deployment.
 - **[anisette-v3-server](https://github.com/Dadoum/anisette-v3-server)** — Self-hosted Anisette v1/v3 identity service compatible with SideStore-style signing and AltServer-Linux; Apple authentication changes can break compatibility.
