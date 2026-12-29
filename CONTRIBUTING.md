@@ -18,6 +18,7 @@ A project should have a direct, meaningful role in at least one of these workflo
 - Building/running a self-hosted signing or AltServer-compatible backend.
 - Generating device pairing files or supporting modern iOS developer connections used by sideloading tools.
 - Enabling JIT for sideloaded apps.
+- Providing a specialized emulation or compatibility runtime with a documented sideloading or JIT setup (not a general catalog of sideloaded apps).
 - Creating, validating, or browsing AltStore-compatible sources.
 - Providing first-party documentation or a useful companion tool.
 

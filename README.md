@@ -21,7 +21,7 @@
 
 **[Find a tool](#start-here)** · **[Projects](#projects)** · **[Compatibility](COMPATIBILITY.md)** · **[Contribute](CONTRIBUTING.md)**
 
-This list focuses on **the sideloading ecosystem itself**, not collections of modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
+This list focuses on **the sideloading ecosystem itself** and closely related native execution environments with documented sideloading or JIT workflows, not general app collections or modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
 
 _Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug, AltKeeper and local VPN alternatives reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
 
@@ -40,6 +40,7 @@ _Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 202
   - [IPA inspection and authorized research](#ipa-inspection-and-authorized-research)
   - [TrollStore ecosystem](#trollstore-ecosystem)
   - [JIT and local networking](#jit-and-local-networking)
+  - [Emulation and compatibility layers](#emulation-and-compatibility-layers)
   - [Device pairing and developer infrastructure](#device-pairing-and-developer-infrastructure)
   - [App sources and discovery](#app-sources-and-discovery)
   - [Self-hosted distribution and app sources](#self-hosted-distribution-and-app-sources)
@@ -274,6 +275,7 @@ These are **developer libraries**, not standalone IPA installers. Apple authenti
 
 - **[AltSign](https://github.com/rileytestut/AltSign)** — AltStore developer's iOS framework for Apple developer accounts and app re-signing.
 - **[AnisetteKit](https://github.com/mahee96/AnisetteKit)** — On-device Swift Anisette/ADI emulation library; upstream claims iOS, macOS, tvOS and visionOS support. Apple server compatibility can change.
+- **[apple-crates](https://github.com/Dadoum/apple-crates)** — Rust workspace for Apple authentication, ADI/Anisette, GrandSlam APIs and related signing tooling; some components are unfinished. The maintainer has moved development to [Tangled](https://tangled.org/dadoum.zone/apple-crates). The GitHub repository is retained as a reference.
 - **[CodeSignKit](https://github.com/mahee96/CodeSignKit)** — Swift Mach-O/app-bundle signer handling nested frameworks, entitlements and CMS signatures; review its stated AGPL obligations.
 - **[GSACryptoKit](https://github.com/mahee96/GSACryptoKit)** — Swift SRP-6a and cryptographic helpers for Apple's GrandSlam Authentication workflow.
 - **[SideSign](https://github.com/SideStore/SideSign)** — SideStore-team Swift library for IPA re-signing, developer certificates, provisioning profiles and Apple Developer APIs.
@@ -316,8 +318,15 @@ See the **[main TrollStore project](https://github.com/opa334/TrollStore)** for 
 
 JIT capability is **not** implied by successful IPA installation; check the app, device, iOS release, and particular JIT method.
 
+### Emulation and compatibility layers
+
+Specialized runtimes whose use on iOS depends on sideloading or developer-mode/JIT workflows; these are not IPA installers or general app catalogs.
+
+- **[Madeira](https://github.com/willfaust/Madeira)** — Runs x86-64 Windows PC games on iPhone/iPad using FEX-Emu, Wine and DXMT without jailbreak. Upstream requires iOS/iPadOS 26+ and an Apple Account, documents sideloading and [JIT setup](https://github.com/willfaust/Madeira/blob/main/docs/guides/09-jit-and-vpn.md); performance and game compatibility vary. Not a general Windows or IPA installer.
+
 ### Device pairing and developer infrastructure
 
+- **[DeveloperDiskImage](https://github.com/doronz88/DeveloperDiskImage)** — Developer Disk Image repository and Python access library used by `pymobiledevice3`, with legacy images for iOS below 17 and modern personalized/Cryptex developer-service assets. Not a signer or a substitute for device eligibility and pairing; Apple owns the mirrored images, distinct from the project’s own code.
 - **[go-ios](https://github.com/danielpaulus/go-ios)** — Cross-platform Go CLI/library for pairing, deploying apps and testing/debugging devices; complements, rather than replaces, an Apple signing identity.
 - **[iOS Developer Toolkit](https://github.com/hideouts-io/iOS-Developer-Toolkit)** — macOS graphical workbench for `pymobiledevice3`, modern Developer Disk Images, device logs, app inventory and **installation of already-eligible IPAs**; also includes backup/diagnostic tools, not Apple Account signing or a jailbreak.
 - **[idevice](https://github.com/jkcoxson/idevice)** — Rust libraries for interacting with iOS services.
