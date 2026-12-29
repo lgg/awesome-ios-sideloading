@@ -2,7 +2,7 @@
 
 > An intentionally compact companion to [README.md](README.md). The main list stays easy to scan; this document records setup differences, signing constraints, and known limitations.
 
-**Last reviewed:** 2026-10-25. **Android-host and pairing notes updated:** 2026-11-28. **SideInstaller, siboot, local VPN alternatives and profile diagnostics updated:** 2026-12-29. **Legend:** `Yes` = feature documented by the maintainer; `Setup` = computer needed for initial pairing/bootstrap; `Varies` = depends on the particular installation method, certificate, or firmware; `—` = not applicable. **Not a hands-on test certification.**
+**Last reviewed:** 2026-10-25. **Android-host and pairing notes updated:** 2026-11-28. **SideInstaller, siboot, local VPN alternatives and profile diagnostics updated:** 2026-12-29. **AltKeeper certificate export updated:** 2026-12-30. **Legend:** `Yes` = feature documented by the maintainer; `Setup` = computer needed for initial pairing/bootstrap; `Varies` = depends on the particular installation method, certificate, or firmware; `—` = not applicable. **Not a hands-on test certification.**
 
 ## Choose an installation workflow
 
@@ -41,7 +41,7 @@
 | [SideInstaller](https://github.com/FrizzleM/SideInstaller) | On-device IPA install, refresh, sources and SideStore/LiveContainer setup | iOS 27+: self-pairing; earlier supported versions: existing compatible pairing file | Personal Apple Account or your own eligible certificate/profile; imported matching signing certificate; WireGuard loopback or compatible direct connection | Author documents iOS 17.4+ (remote pairing for 26.4–26.x); includes Side by Side, JIT and profile inspection. Import an existing app’s IPA before refreshing it |
 | [siboot](https://github.com/FrizzleM/siboot) | SideInstaller engine in a-Shell/a-Shell mini (App Store), no extra sideloaded-app slot | iOS 27+: self-pairing; iOS 17–26: computer-generated pairing file | Personal Apple Account, own certificate; WireGuard loopback or compatible pairing/direct connection | Upstream says older iOS has not been tested on a physical iPhone; [December authentication fix tests](https://github.com/FrizzleM/siboot/blob/main/ashell/README.md#whats-been-tested) do not prove a real-account phone install |
 | [StikDebug](https://github.com/StikDebug/StikDebug) | Inspect installed provisioning profiles, exact expiry and JIT | iOS 17.4+; valid pairing file and Clash Mi with upstream loopback profile | Reads/manages installed profiles, not an Apple Account signer | Verify newest matching profile, including extensions; observing a new profile alone is not proof that all apps will launch after the old profile expires |
-| [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) | Self-hosted AltServer and independent profile renewal | Windows/macOS/Linux or Docker; pairing initially; running host for unattended renewal | AltStore protocol plus optional independent USB/network profile renewal | Unattended mode stores account credentials on host; a successful direct renewal does not establish AltStore discovery. [Export the existing signing identity](#exporting-the-altkeeper-signing-identity) |
+| [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) | Self-hosted AltServer and independent profile renewal | Windows/macOS/Linux or Docker; pairing initially; running host for unattended renewal | AltStore protocol plus optional independent USB/network profile renewal; native `.p12` export since v0.7.0 | Unattended mode stores account credentials on host; a successful direct renewal does not establish AltStore discovery. [Export the existing signing identity](#exporting-the-altkeeper-signing-identity) |
 | [Torch](https://github.com/trollzem/torch) | macOS automated IPA signing/reinstallation (iOS/iPadOS/tvOS) | macOS host that can reach/pair devices | Free Apple Account, six-day refresh claimed by author | Small experimental project; inspect bootstrap scripts and local credential handling before using |
 | [Sideloop](https://github.com/filippofinke/sideloop) | Scheduled re-sign/reinstall over Wi-Fi | Linux/macOS Docker server; pairing initially via USB | Free Apple Account with AltServer-Linux | Device must be unlocked, nearby, and on same Wi-Fi during refresh; 2FA and credentials on server |
 | [AltDaemonModern](https://github.com/emp0ry/AltDaemonModern) | Jailbroken on-device refresh/signing | Rootless jailbreak and compatible package setup | Apple Account / AltDaemon | Requires jailbreak; **not** equivalent to SideStore on jailed devices |
@@ -58,63 +58,19 @@
 
 ### Exporting the AltKeeper signing identity
 
-AltKeeper v0.6.1 does not expose a native `.p12` download yet; track [upstream feature request #47](https://github.com/BartolomeoRusso9/altkeeper/issues/47). The signer already stores a PKCS#8 private key at `state/sideload/<SHA256 of Apple ID>/key` and has an internal [PKCS#12 export method](https://github.com/BartolomeoRusso9/altkeeper/blob/v0.6.1/vendor/isideload/src/sideload/cert_identity.rs#L40-L96). The key appears when AltKeeper actually signs an IPA, not necessarily when it only renews a profile.
+[AltKeeper v0.7.0](https://github.com/BartolomeoRusso9/altkeeper/releases/tag/v0.7.0) (29 December 2026) includes native signing-identity export. [Issue #47](https://github.com/BartolomeoRusso9/altkeeper/issues/47) was resolved by [PR #48](https://github.com/BartolomeoRusso9/altkeeper/pull/48). Use the built-in exporter instead of extracting the private key or converting provisioning profiles manually.
 
-For the initial setup, use the matching `.p12` from your existing signing tool if available. Otherwise, obtain the existing identity locally:
+1. Update AltKeeper to v0.7.0 or newer. Sign in with the intended Apple Account, save its password on the host, and sign/install the standalone LiveContainer IPA with AltKeeper. Merely renewing a profile or using AltServer mode may not create a local signing identity.
+2. On the computer running AltKeeper, open the dashboard and navigate to Settings → Apple ID → **Export signing certificate (.p12)**.
+3. Choose a password for the archive, select **Download**, and complete Apple's verification-code prompt if requested. The exported PKCS#12 contains the existing development certificate and its matching private key; it does not create or revoke certificates.
+4. Transfer the archive and pairing record privately to the iPhone. In LiveContainer → Settings → Import Certificate, select the archive and enter its export password. Run JIT-less Mode Diagnose → Test JIT-Less Mode.
+5. In SideInstaller running inside LiveContainer, use the same Apple Account and developer team. Import the pairing file and the matching archive in Tools → Certificates → Import Certificate. Follow the [recommended setup](README.md#start-here) and verify that Refresh succeeds and LiveContainer's guests still open.
 
-1. After installing LiveContainer with AltKeeper, find the key inside the AltKeeper working directory. Export LiveContainer's current installed `.mobileprovision` profile from the phone, without removing it: [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) provides `provision dump` (see its device connection instructions; on supported setups run `python -m pymobiledevice3 provision dump profiles` after creating the output directory). You can also use an existing exported copy of the current profile.
-2. On the computer, install the `cryptography` Python dependency (`python -m pip install cryptography`). Save the following snippet locally as `export-signing-identity.py`. It reads only the existing files, matches the certificate's public key to the private key, and prompts for an archive password.
+If the signing key is absent or its Apple certificate is missing, revoked or expired, the export cannot complete. Check the active account and signing identity; if a new identity is actually needed, sign/install an app first and then export it. Do not revoke a certificate solely to obtain a file. If the certificate is replaced later, export the matching identity again.
 
-   ```python
-   import getpass
-   import os
-   import plistlib
-   import sys
-   from pathlib import Path
+**Security:** the dashboard uses HTTP, not HTTPS. Export locally on the AltKeeper computer, rather than over an untrusted network. The saved Apple Account password is stored in clear text in the host's protected account state. The exported archive and its own password are sensitive: keep them private, do not upload them to third-party services, and do not publish pairing files. See the [official export guide](https://github.com/BartolomeoRusso9/altkeeper/blob/v0.7.0/docs/en/accounts-and-renewals.md#export-the-signing-certificate).
 
-   from cryptography import x509
-   from cryptography.hazmat.primitives import hashes, serialization
-   from cryptography.hazmat.primitives.serialization import pkcs12
-
-   key_path, profile_path, output_path = map(Path, sys.argv[1:])
-   key = serialization.load_der_private_key(key_path.read_bytes(), password=None)
-   raw = profile_path.read_bytes()
-   start = raw.index(b"<?xml")
-   end = raw.index(b"</plist>", start) + len(b"</plist>")
-   profile = plistlib.loads(raw[start:end])
-   matches = [
-       cert for cert in map(x509.load_der_x509_certificate, profile["DeveloperCertificates"])
-       if cert.public_key() == key.public_key()
-   ]
-   if len(matches) != 1:
-       raise SystemExit("Expected one matching certificate in the current profile.")
-   password = getpass.getpass("Export password: ").encode()
-   if not password or password != getpass.getpass("Confirm password: ").encode():
-       raise SystemExit("Passwords must match and cannot be empty.")
-   encryption = (
-       serialization.PrivateFormat.PKCS12.encryption_builder()
-       .kdf_rounds(20000)
-       .key_cert_algorithm(pkcs12.PBES.PBESv1SHA1And3KeyTripleDESCBC)
-       .hmac_hash(hashes.SHA1())
-       .build(password)
-   )
-   data = pkcs12.serialize_key_and_certificates(
-       b"Apple Development", key, matches[0], None, encryption
-   )
-   with os.fdopen(os.open(output_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as file:
-       file.write(data)
-   print(f"Exported {output_path}")
-   ```
-
-3. Run it with the key file, current profile and a new output file:
-
-   ```sh
-   python export-signing-identity.py path/to/key path/to/LiveContainer.mobileprovision signing.p12
-   ```
-
-4. Transfer the resulting archive privately and import it in LiveContainer → Settings → Import Certificate and SideInstaller → Tools → Certificates → Import Certificate while using the same developer team. Run the JIT-less test before relying on the container. Do not upload the private key, profile, pairing record, password or archive to a third party. The local conversion does not request, revoke, or replace Apple certificates.
-
-If the key is missing or does not match the current profile, stop and check the signing identity; do not revoke an existing certificate just to complete the export. This local conversion is based on the source format and was verified with generated test data, not a physical iPhone or a live Apple Account.
+**Verification status:** upstream tested reopening the generated PKCS#12, matching the certificate and key, rejection of a wrong password, and the dashboard's missing-key path and simulated download. The maintainer explicitly did not test export with a real Apple Account or import into LiveContainer/SideInstaller. The catalog's earlier migration test used an already available matching certificate; end-to-end testing of a clean bootstrap with the new exporter on a physical iPhone remains unverified.
 
 ## Signing, metadata, and server dependencies
 
@@ -239,6 +195,7 @@ Newer iOS versions can require **remote pairing** records rather than older lock
 
 - **AltServer mode:** responds to AltStore Classic's installation and refresh requests on the local network, without requiring the Apple password on the AltKeeper host for this mode.
 - **Standalone `renew` / scheduled mode:** renews provisioning profiles without opening AltStore, but requires Apple Account credentials stored on the host. The upstream README says the password is stored **in clear text** in a permission-restricted `account.json`.
+- **Signing identity export:** v0.7.0 adds a read-only `.p12` download from the Apple ID card; see [requirements and verification status](#exporting-the-altkeeper-signing-identity).
 - **Upstream tests:** documented on macOS and Debian x86-64 Docker with real devices; Windows 10 native build, tests and interactive login were verified, while some end-to-end Windows and long-duration scenarios remained unverified at the time of review.
 - **Status:** experimental; expiration-day behavior and long-running operation need separate verification. The current [upstream README](https://github.com/BartolomeoRusso9/altkeeper) also documents built-in Anisette V3 and JIT dashboard/API support for compatible devices, Developer Mode and mounted Developer Disk Images. These are distinct from profile renewal.
 
