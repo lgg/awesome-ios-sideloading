@@ -23,7 +23,7 @@
 
 This list focuses on **the sideloading ecosystem itself**, not collections of modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
 
-_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug and AltKeeper reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
+_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug, AltKeeper and local VPN alternatives reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
 
 ## Contents
 
@@ -72,7 +72,11 @@ For routine sideloading with a free Apple Account, use [LiveContainer](https://g
    https://raw.githubusercontent.com/FrizzleM/SideInstaller/main/frizzlem.json
    ```
 
-5. Open SideInstaller, sign in with the same Apple Account and developer team, import the pairing file and the matching certificate from Tools → Certificates. Set up [the connection](https://github.com/FrizzleM/SideInstaller#couldnt-connect-to-this-iphone), including WireGuard loopback if required.
+5. Open SideInstaller, sign in with the same Apple Account and developer team, import the pairing file and the matching certificate from Tools → Certificates. Allow local network access. With a compatible computer-generated Lockdown record, first try the [direct connection](https://github.com/FrizzleM/SideInstaller#couldnt-connect-to-this-iphone) over Wi-Fi. For remote-only pairing, or if the direct route fails with a supported record, set up WireGuard:
+
+   - Install [WireGuard](https://apps.apple.com/app/id1441195209) from the App Store.
+   - In SideInstaller → Settings → Backup connection, share `Loopback.conf` to WireGuard ([official config](https://sideinstaller.net/loopback)).
+   - Enable Loopback in WireGuard, then return to SideInstaller. Keep Wi-Fi on; see [connection requirements](#local-loopback-vpn).
 6. In SideInstaller, add the official LiveContainer source.
 
    ```text
@@ -87,7 +91,7 @@ For routine sideloading with a free Apple Account, use [LiveContainer](https://g
 ### iOS 27 and newer: set up directly on the iPhone
 
 1. Install [a-Shell mini](https://apps.apple.com/app/id1543537943) (or [a-Shell](https://apps.apple.com/app/id1473805438)) and [WireGuard](https://apps.apple.com/app/id1441195209) from the App Store.
-2. Follow the [official siboot setup instructions](https://github.com/FrizzleM/siboot/tree/main/ashell#running-it) and configure its WireGuard loopback. Developer Mode, Wi-Fi and local network access are required. Open a-Shell and install siboot:
+2. Download the [official Loopback.conf](https://sideinstaller.net/loopback), import it into WireGuard (Add a tunnel → Create from file or archive) and activate Loopback. Follow the [official siboot setup instructions](https://github.com/FrizzleM/siboot/tree/main/ashell#running-it). Developer Mode, Wi-Fi and local network access are required. Open a-Shell and install siboot:
 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh | sh
@@ -112,7 +116,7 @@ For routine sideloading with a free Apple Account, use [LiveContainer](https://g
    https://raw.githubusercontent.com/FrizzleM/SideInstaller/main/frizzlem.json
    ```
 
-7. Open the copy of SideInstaller inside LiveContainer. Sign in with the same Apple Account and developer team; import the pairing file and matching signing certificate.
+7. Open the copy of SideInstaller inside LiveContainer. Sign in with the same Apple Account and developer team; import the pairing file and matching signing certificate. Keep WireGuard Loopback active and use only the nested SideInstaller for the remaining steps; close siboot and the standalone SideInstaller so only one app serves the local tunnel.
 8. In that copy of SideInstaller, add the official LiveContainer source.
 
    ```text
@@ -123,6 +127,14 @@ For routine sideloading with a free Apple Account, use [LiveContainer](https://g
 10. Open the copy of SideInstaller inside LiveContainer → My Apps → LiveContainer and verify Refresh and your guest apps. Only then remove the separately installed SideInstaller.
 
 **Result:** one active sideloaded-app slot is occupied by LiveContainer, leaving two free on a free Apple Account if there are no other sideloaded apps. No computer is needed for either setup or subsequent refreshes.
+
+### Local loopback VPN
+
+- **SideInstaller and siboot:** [WireGuard](https://apps.apple.com/app/id1441195209) with [Loopback.conf](https://sideinstaller.net/loopback). A compatible computer-generated Lockdown record may work directly without a VPN; self-pairing and remote-only records use loopback on Wi-Fi. See [connection details](COMPATIBILITY.md#local-loopback-vpn-alternatives).
+- **StikDebug:** [Clash Mi](https://apps.apple.com/app/id6744321968) with its [official loopback.yaml](https://github.com/StikDebug/StikDebug/blob/main/loopback.yaml). In StikDebug, open Settings → Set Up Loopback VPN, then select the profile in Clash Mi and activate it.
+- **LocalDevVPN:** removed from the App Store in December 2026. Existing installations may still work; previous users can try their purchase history. It is not a prerequisite for either recommended workflow.
+
+Install the VPN companion directly from the App Store, not inside LiveContainer. Its system VPN extension needs native iOS registration and entitlements; neither App Store VPN app occupies a sideloaded-app slot. Only one loopback VPN should be active at a time.
 
 ### Find a tool by task
 
@@ -139,6 +151,7 @@ For routine sideloading with a free Apple Account, use [LiveContainer](https://g
 | Automatically renew signatures from a computer or home server | [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper) |
 | Install apps without the 7-day limit on compatible iOS versions | [TrollStore](https://github.com/opa334/TrollStore) (iOS 14.0 beta 2–16.6.1, 16.7 RC — build 20H18, 17.0) |
 | Enable JIT in compatible apps | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [StikDebug](https://github.com/StikDebug/StikDebug), [SideJITServer](https://github.com/nythepegasus/SideJITServer) |
+| Set up a local loopback VPN for sideloading or JIT | [WireGuard](https://apps.apple.com/app/id1441195209) (SideInstaller/siboot); [Clash Mi](https://apps.apple.com/app/id6744321968) (StikDebug) |
 | Inspect installed provisioning profiles and their expiration dates | [SideInstaller](https://github.com/FrizzleM/SideInstaller), [StikDebug — Tools → App Expiry](https://github.com/StikDebug/StikDebug) |
 | Create and export device pairing records | [AltKeeper](https://github.com/BartolomeoRusso9/altkeeper), [iloader](https://github.com/nab138/iloader), [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
 
@@ -152,7 +165,7 @@ Short descriptions deliberately keep this page readable. Technical prerequisites
 
 - **[AltStore Classic](https://github.com/altstoreio/AltStore)** — Open-source app manager that signs IPAs through an Apple Account, with Remote AltServer support since 2.3. [Website](https://altstore.io/). The [2.3.1 release notes](https://github.com/altstoreio/FAQ/blob/main/release-notes/altstore.md) document October 2026 fixes for `-80045`, 2FA and background refresh.
 - **[AltLoad](https://github.com/mirazbakis/AltLoad)** — Experimental on-device installer for AltStore, SideStore and LiveContainer. Its author documents iOS 27+ self-pairing; iOS 18–26 requires a pairing file from a computer. Avoid relying on third-party shared certificates/DNS install shortcuts.
-- **[Apparition](https://github.com/illixion/Apparition)** — Experimental on-device IPA/DEB signing, install and refresh for iPhone/iPad, Apple TV and **Apple Vision Pro**, with desktop-assisted pairing, optional LocalDevVPN, and JIT methods claimed on supported firmware. First installation requires a computer; inspect supported hardware and app requirements.
+- **[Apparition](https://github.com/illixion/Apparition)** — Experimental on-device IPA/DEB signing, install and refresh for iPhone/iPad, Apple TV and **Apple Vision Pro**, with desktop-assisted pairing, optional LocalDevVPN (delisted), and JIT methods claimed on supported firmware. First installation requires a computer; inspect supported hardware and app requirements.
 - **[Feather](https://github.com/claration/feather)** — Open-source, on-device IPA signing, installation, and source management using developer certificates.
 - **[Ksign](https://github.com/Nyasami/Ksign)** — Open-source on-device IPA signer and installer.
 - **[LiveContainer](https://github.com/LiveContainer/LiveContainer)** — Runs guest iOS apps inside one signed container. Its [official installation guide](https://livecontainer.github.io/docs/installation) explicitly **does not support Sideloadly or most online signers** for installing LiveContainer; setup and guest compatibility vary.
@@ -162,8 +175,8 @@ Short descriptions deliberately keep this page readable. Technical prerequisites
 - **[Scarlet](https://usescarlet.com/)** — Proprietary on-device app installer and source manager with direct-install, certificate-based and computer-assisted methods; shared certificates can be revoked. [Developer's GitHub page](https://github.com/DebianArch64/Scarlet).
 - **[SideKick](https://github.com/huzaifah1530-bot/SideKick)** — SideStore-derived iOS app manager with IPA library, GitHub Releases/Actions update tracking, multiple Apple Account identities and LiveContainer integration. **Early prerelease v0.10.0:** maintainer explicitly says many advanced functions are still being integrated/tested; requires SideStore-compatible signing and device setup.
 - **[DLiPA](https://github.com/AhmedBafkir/DLiPA)** — On-device iOS 13+ App Store client for authorized Apple Account downloads, older versions, storefront choice and multiple accounts. [v1.4](https://github.com/AhmedBafkir/DLiPA/releases/tag/v1.4) ships an IPA; **App Store FairPlay/entitlements still apply** and the maintainer warns that its direct-install workflow may not preserve normal update behavior.
-- **[siboot](https://github.com/FrizzleM/siboot)** — SideInstaller's official port to the App Store terminals a-Shell and a-Shell mini: on-device IPA signing, installation, renewal and pairing management without using an additional sideloaded-app slot. iOS 27+ self-pairing; earlier iOS requires a computer-generated pairing file and is **not yet verified on a real iPhone by upstream**. [Setup and test status](https://github.com/FrizzleM/siboot/tree/main/ashell).
-- **[SideInstaller](https://github.com/FrizzleM/SideInstaller)** — On-device IPA installation and refresh using an Apple Account or your own certificate/profile; includes sources, JIT, profile diagnostics, pairing management and Side by Side installation onto another iPhone. Runs inside LiveContainer; import an existing app's IPA before refreshing it. Self-pairing on iOS 27+; earlier supported versions require a compatible pairing file. [Official download site](https://sideinstaller.net/).
+- **[siboot](https://github.com/FrizzleM/siboot)** — SideInstaller's official port to the App Store terminals a-Shell and a-Shell mini: on-device IPA signing, installation, renewal and pairing management without using an additional sideloaded-app slot. iOS 27+ self-pairing; earlier iOS requires a computer-generated pairing file and is **not yet verified on a real iPhone by upstream**. Uses WireGuard loopback or compatible direct connectivity. [Setup and test status](https://github.com/FrizzleM/siboot/tree/main/ashell).
+- **[SideInstaller](https://github.com/FrizzleM/SideInstaller)** — On-device IPA installation and refresh using an Apple Account or your own certificate/profile; includes sources, JIT, profile diagnostics, pairing management and Side by Side installation onto another iPhone. Runs inside LiveContainer; import an existing app's IPA before refreshing it. Self-pairing on iOS 27+; earlier supported versions require a compatible pairing file. Supports [WireGuard loopback or compatible direct connection](https://github.com/FrizzleM/SideInstaller#couldnt-connect-to-this-iphone). [Official download site](https://sideinstaller.net/).
 - **[SideStore](https://github.com/SideStore/SideStore)** — AltStore-derived sideloading manager that installs and refreshes apps on-device after setup. **Avoid 0.6.4 and earlier for current sign-in:** [0.6.4 release notes](https://github.com/SideStore/SideStore/releases/tag/0.6.4) explicitly warn authentication is broken; later alpha/nightly builds may still have issues.
 - **[TrollStore](https://github.com/opa334/TrollStore)** — Installs IPAs persistently via a CoreTrust vulnerability on iOS 14.0 beta 2–16.6.1, 16.7 RC (20H18), and 17.0 on compatible devices.
 
@@ -292,10 +305,12 @@ See the **[main TrollStore project](https://github.com/opa334/TrollStore)** for 
 
 ### JIT and local networking
 
-- **[StikDebug](https://github.com/StikDebug/StikDebug)** — On-device debugger and JIT enabler for iOS 17.4+, with **App Expiry** to inspect actual installed provisioning profiles and their expiry dates, plus profile import/removal. Useful for verifying renewal independently of an installer's cached countdown; requires compatible pairing and connectivity.
+- **[StikDebug](https://github.com/StikDebug/StikDebug)** — On-device debugger and JIT enabler for iOS 17.4+, with **App Expiry** to inspect actual installed provisioning profiles and their expiry dates, plus profile import/removal. Useful for verifying renewal independently of an installer's cached countdown; requires compatible pairing and [Clash Mi loopback](https://github.com/StikDebug/StikDebug#how-to-enable-jit).
 - **[StikJIT framework](https://github.com/StikDebug/StikJIT)** — XCFramework for developers integrating on-device JIT workflows; a library, **not** a replacement for the StikDebug end-user app.
 - **[SideJITServer](https://github.com/nythepegasus/SideJITServer)** — Desktop-assisted JIT activation for compatible iOS devices.
-- **[LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN)** — Loopback networking used by SideStore-related development tools.
+- **[WireGuard](https://git.zx2c4.com/wireguard-apple)** — Native VPN client; the [App Store app](https://apps.apple.com/app/id1441195209) and [SideInstaller Loopback.conf](https://sideinstaller.net/loopback) provide the local transport for SideInstaller and siboot.
+- **[Clash Mi](https://github.com/KaringX/clashmi)** — VPN client used by StikDebug with its [official loopback profile](https://github.com/StikDebug/StikDebug/blob/main/loopback.yaml). [App Store](https://apps.apple.com/app/id6744321968).
+- **[LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN)** — Legacy loopback VPN, **removed from the App Store in December 2026**. Existing installations and purchase-history re-downloads may still work; a new sideloaded build needs a paid developer account with the appropriate VPN entitlement.
 - **[minimuxer](https://github.com/jkcoxson/minimuxer)** — On-device lockdown/usbmux-style connectivity library.
 - **[em_proxy](https://github.com/jkcoxson/em_proxy)** — Supporting proxy component used by SideStore-style loopback workflows.
 
