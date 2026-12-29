@@ -23,7 +23,7 @@
 
 This list focuses on **the sideloading ecosystem itself** and closely related native execution environments with documented sideloading or JIT workflows, not general app collections or modified or pirated IPA files. Links prefer original developers and primary documentation. Inclusion is **not an endorsement or a security audit**. Project availability, signing restrictions, iOS support, and maintenance can change.
 
-_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug, AltKeeper and local VPN alternatives reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
+_Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 2026-11-28. Start here, SideInstaller, siboot, StikDebug, AltKeeper and local VPN alternatives reviewed: 2026-12-29. Emulation and compatibility layers reviewed: 2026-12-29. Project descriptions are based on upstream documentation unless stated otherwise; entries are **not independently security-audited or tested on all physical devices**._
 
 ## Contents
 
@@ -41,16 +41,21 @@ _Last catalog review: 2026-10-25. Android-host and pairing entries reviewed: 202
   - [TrollStore ecosystem](#trollstore-ecosystem)
   - [JIT and local networking](#jit-and-local-networking)
   - [Emulation and compatibility layers](#emulation-and-compatibility-layers)
+    - [Operating systems and application runtimes](#operating-systems-and-application-runtimes)
+    - [PC gaming](#pc-gaming)
+    - [Console emulators](#console-emulators)
   - [Device pairing and developer infrastructure](#device-pairing-and-developer-infrastructure)
   - [App sources and discovery](#app-sources-and-discovery)
+  - [Hosted developer beta distribution](#hosted-developer-beta-distribution)
   - [Self-hosted distribution and app sources](#self-hosted-distribution-and-app-sources)
   - [Projects in development](#projects-in-development)
   - [Apple TV and legacy devices](#apple-tv-and-legacy-devices)
 - [Region-specific marketplaces](#region-specific-marketplaces)
 - [Documentation](#documentation)
-- [Communities and support](#communities-and-support)
 - [Research notes and scope](#research-notes-and-scope)
+- [Communities and support](#communities-and-support)
 - [Safety and limitations](#safety-and-limitations)
+- [License](#license)
 - [Contributing](#contributing)
 
 ## Start here
@@ -320,9 +325,34 @@ JIT capability is **not** implied by successful IPA installation; check the app,
 
 ### Emulation and compatibility layers
 
-Specialized runtimes whose use on iOS depends on sideloading or developer-mode/JIT workflows; these are not IPA installers or general app catalogs.
+Specialized runtimes for executing software from other platforms on iOS/iPadOS, including projects with sideloading or JIT workflows and closely related interpreter-based alternatives. These are not IPA installers or general app catalogs. Device, firmware, memory and game compatibility vary; use only software and game backups you are authorized to run.
 
+#### Operating systems and application runtimes
+
+- **[Henge](https://github.com/Leviidev/Henge)** — Experimental full-system macOS emulator with its own ARM64 JIT and virtual GPU; upstream requires iOS/iPadOS 17+ on A14/M1 or newer.
+- **[Husk](https://github.com/Leviidev/Husk)** — Runs compatible Android APKs through an ARM64 translation layer or a QEMU-based Android guest on iOS 15.5+. [Official source](https://itslevii.dev/repo.json); JIT and app compatibility vary.
+- **[iSH](https://github.com/ish-app/ish)** — Linux shell using user-mode x86 emulation and syscall translation. Also available in the App Store without JIT or sideloading; not a full-system Linux VM.
+- **[maciOS](https://github.com/stossy11/maciOS)** — Experimental native compatibility layer for simple macOS GUI and CLI applications using Mach-O adaptation and replacement frameworks; requires JIT, and upstream activity is limited.
+- **[UTM](https://github.com/utmapp/UTM)** — QEMU-based full-system emulator for Windows, Linux and other guest operating systems; the [iOS installation guide](https://docs.getutm.app/installation/ios/) distinguishes JIT-enabled UTM from the slower interpreter-based UTM SE.
+
+#### PC gaming
+
+- **[Amethyst](https://github.com/AngelAuraMC/Amethyst-iOS)** — Minecraft: Java Edition runtime/launcher for iOS and iPadOS with mod-loader support; requires JIT for usable performance.
+- **[Iridium](https://github.com/intraducine/iridium)** — Windows-game library/runtime based on Madeira for iOS/iPadOS 18+; full development builds also integrate several console emulators. JIT is needed for Windows and many console games.
 - **[Madeira](https://github.com/willfaust/Madeira)** — Runs x86-64 Windows PC games on iPhone/iPad using FEX-Emu, Wine and DXMT without jailbreak. Upstream requires iOS/iPadOS 26+ and an Apple Account, documents sideloading and [JIT setup](https://github.com/willfaust/Madeira/blob/main/docs/guides/09-jit-and-vpn.md); performance and game compatibility vary. Not a general Windows or IPA installer.
+- **[Porthole](https://github.com/tylerkaska112/Porthole)** — Early Madeira-based Windows-game frontend for iOS/iPadOS 18+ with libraries and downloads for supported PC storefronts, plus JIT setup.
+
+#### Console emulators
+
+- **[AetherPS4](https://github.com/Leviidev/AetherPS4)** — Experimental PlayStation 4 emulator based on shadPS4 and FEXCore, with an iOS frontend and external JIT activation.
+- **[ARMSX2](https://github.com/ARMSX2/ARMSX2)** — ARM-focused PlayStation 2 emulator with iOS 17+ support; JIT is needed for practical performance in most games. [Official iOS source](https://ios.armsx2.net/apps.json).
+- **[DolphiniOS](https://github.com/OatmealDome/dolphin-ios)** — GameCube and Wii emulator derived from Dolphin, with [official sideloading instructions](https://dolphinios.oatmealdome.me/download) and JIT for practical performance.
+- **[DukeX](https://github.com/MaftyManicEMU/DukeX)** — Experimental original Xbox emulator for iOS based on xemu with a native frontend and JIT support.
+- **[MeloCafe](https://github.com/stossy11/MeloCafe)** — Wii U emulator for iOS/iPadOS based on Cemu, with sideloading and JIT setup. [Website](https://melo.cafe/).
+- **[MeloNX](https://melonx.org/)** — Nintendo Switch emulator for iOS/iPadOS, with sideloading and JIT setup. Follow the official site for current releases and source code.
+- **[RPCS3 iOS](https://github.com/XITRIX/RPCS3-iOS-Releases)** — Experimental independent iOS port of the PlayStation 3 emulator RPCS3, requiring JIT; upstream lists iOS 16+ and at least 4 GB RAM.
+- **[Utsuro](https://github.com/Leviidev/Utsuro)** — Experimental Xbox One compatibility layer using FEXCore; iOS builds and JIT setup are documented, but upstream reports gameplay testing only on macOS, not a physical iPhone.
+- **[XeniOS](https://github.com/xenios-jp/XeniOS)** — Experimental Xbox 360 emulator derived from Xenia Edge for Apple platforms; publishes iOS releases and a [game compatibility database](https://xenios.jp/compatibility).
 
 ### Device pairing and developer infrastructure
 
