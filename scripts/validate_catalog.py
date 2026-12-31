@@ -29,7 +29,7 @@ def slugify(text: str) -> str:
     """Match common GitHub heading anchors for the headings used here."""
     text = re.sub(r"<[^>]*>", "", text).lower()
     text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
-    return re.sub(r"\s+", "-", text.strip())
+    return re.sub(r"\s", "-", text.strip())
 
 
 def anchors(document: str) -> set[str]:
