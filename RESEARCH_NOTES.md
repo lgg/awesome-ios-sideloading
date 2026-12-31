@@ -84,7 +84,7 @@ These have repository code and descriptions of relevant features, but their secu
 
 ## Keep this list fresh
 
-Future pull requests should prioritize updates to support tables and maintainer status over simply increasing the number of links. Prefer first-party compatibility evidence; flag uncertain claims. Run `python3 scripts/validate_catalog.py` before merging.
+Future pull requests should prioritize updates to support tables and maintainer status over simply increasing the number of links. Prefer first-party compatibility evidence; flag uncertain claims. Run the catalog validator and Linkguard checks in [CONTRIBUTING.md](CONTRIBUTING.md#local-validation) before merging.
 
 
 ## Follow-up research: forums, signing APIs and source builders (2026-10-25)

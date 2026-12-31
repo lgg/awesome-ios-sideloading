@@ -44,7 +44,7 @@ Projects **do not need to be open source** (they must be clearly identified as p
    `- **[Project](https://github.com/owner/repo)** — One-sentence description with the main distinguishing feature or requirement.`
 5. If installation prerequisites, iOS ranges, signing, renewal, or JIT compatibility changes, update **[COMPATIBILITY.md](COMPATIBILITY.md)** as well.
 6. For significant research, removals, disputed claims, or candidate decisions, update **[RESEARCH_NOTES.md](RESEARCH_NOTES.md)** with first-party evidence and a review date.
-7. Check relative links and run the local validator (described below).
+7. Run Linkguard and the catalog-specific validator (described below).
 8. In the PR description, tell us what changed, why it belongs, and where the claims come from.
 
 ### Evidence checklist
@@ -74,19 +74,17 @@ Include when applicable:
 
 ## Local validation
 
-From the repository root:
+From the repository root, with Python 3.11+ and uv installed:
 
 ```bash
 python3 scripts/validate_catalog.py
+uvx --from git+https://github.com/Aws-Abdulsattar/Linkguard.git@186aacc69d4b56a110a4d4bb262f95f561b9e559 linkguard --internal-only --fail-on-empty .
+python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-The stdlib-only script checks internal relative links, duplicate project targets, section formatting, and basic Markdown structure. GitHub Actions also runs this check on relevant pull requests and pushes to `master` via [catalog-validation.yml](.github/workflows/catalog-validation.yml). For optional live HTTP checks, use:
+The stdlib-only script checks required catalog documents, section boundaries, duplicate primary project URLs and the minimum number of project entries. [Linkguard](https://github.com/Aws-Abdulsattar/Linkguard) owns general Markdown link and anchor validation. Its version is pinned to the same commit locally and in [catalog-validation.yml](.github/workflows/catalog-validation.yml). The existing CI job runs both checks and the unit tests on pull requests and pushes to master. The link scan does not make external HTTP requests; installing the pinned tool for the first time requires network access.
 
-```bash
-python3 scripts/validate_catalog.py --online
-```
-
-Online checks require network access and can report false positives for anti-bot protection or rate limits; confirm failures manually before deleting links. No GitHub Actions minutes are required to run locally.
+For an optional manual external-link review, run the same pinned Linkguard command without `--internal-only`. External checks can report false positives from anti-bot protection, rate limits or access restrictions; confirm failures manually before deleting links. Do not automatically rewrite links in CI.
 
 ## Pull requests
 

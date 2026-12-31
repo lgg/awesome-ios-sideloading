@@ -13,4 +13,4 @@
 - [ ] COMPATIBILITY.md is updated for changed OS/device/signing/refresh claims (or no changes are needed)
 - [ ] Unverified compatibility claims are labeled as such
 - [ ] No credentials, pairing files, private certificates, or pirated IPAs are included
-- [ ] I ran `python3 scripts/validate_catalog.py` locally (or documented why not)
+- [ ] I ran the catalog validator and Linkguard checks locally as described in CONTRIBUTING.md (or documented why not)
