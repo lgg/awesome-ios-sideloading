@@ -74,20 +74,25 @@ Include when applicable:
 
 ## Local validation
 
-From the repository root, with Python 3.11+ and uv installed:
+From the repository root, with Python 3.11+, uv, Node.js 24 and npm installed:
 
 ```bash
 python3 scripts/validate_catalog.py
 uvx --from git+https://github.com/Aws-Abdulsattar/Linkguard.git@186aacc69d4b56a110a4d4bb262f95f561b9e559 linkguard --internal-only --fail-on-empty .
 python3 -m unittest discover -s tests -p 'test_*.py' -v
+python3 scripts/lint_awesome.py
 ```
 
-The stdlib-only script checks required catalog documents, section boundaries, duplicate primary project URLs and the minimum number of project entries. [Linkguard](https://github.com/Aws-Abdulsattar/Linkguard) owns general Markdown link and anchor validation. Its version is pinned to the same commit locally and in [catalog-validation.yml](.github/workflows/catalog-validation.yml). The existing CI job runs both checks and the unit tests on pull requests and pushes to master. The link scan does not make external HTTP requests; installing the pinned tool for the first time requires network access.
-
-For an optional manual external-link review, run the same pinned Linkguard command without `--internal-only`. External checks can report false positives from anti-bot protection, rate limits or access restrictions; confirm failures manually before deleting links. Do not automatically rewrite links in CI.
+The stdlib-only script checks required catalog documents, section boundaries, duplicate primary project URLs and the minimum number of project entries. [Linkguard](https://github.com/Aws-Abdulsattar/Linkguard) owns general Markdown link and anchor validation. Its version is pinned to the same commit locally and in [catalog-validation.yml](.github/workflows/catalog-validation.yml). The CI job runs these checks and awesome-lint on pull requests and pushes to master. The mandatory internal link scan does not make external HTTP requests; installing the pinned tool for the first time requires network access.
 
 ## Pull requests
 
 Keep PRs focused, preferably on one project or a group of related corrections. Link sources for changing version/support claims. Maintainers may decline unsafe links or reorganize an entry to avoid duplication.
 
 Thanks for keeping the catalog accurate and useful.
+
+## Awesome-list formatting and external-link audit
+
+Run `python3 scripts/lint_awesome.py` (Node.js 24 and npm are required) to use awesome-lint 2.3.0 on a temporary formatting-compatible copy of the README. Official iOS capitalization, three-level Contents, license section and compact tables are intentional. Navigational and guide links repeat catalog targets; `validate_catalog.py` checks primary projects. The original README and its links are not rewritten; the catalog validator and Linkguard still inspect the real files. Repository metadata is reviewed separately from offline content checks.
+
+A separate weekly or manually triggered Linkguard audit checks external URLs and permanent redirects. This audit is not a PR or push merge gate: rate limits, geography, access restrictions, and temporary network failures require manual review before changing catalog entries. CI does not automatically rewrite links. Run it from GitHub Actions using this repository's catalog workflow.
